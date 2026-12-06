@@ -1,0 +1,6 @@
+{
+  "name": "Fall Detection System",
+  "description": "Native Android companion app for an ESP32-C3 wearable fall detection system with local emergency contact configuration, event history logging, and permission diagnostics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

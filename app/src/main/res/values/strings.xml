@@ -1,0 +1,91 @@
+<resources>
+    <string name="app_name">Fall Detection System</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_contacts">Contacts</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Home Screen -->
+    <string name="home_subtitle">ESP32-C3 Wearable Safety Companion</string>
+    <string name="home_ble_card_title">BLE Wearable Connection</string>
+    <string name="home_ble_status_disconnected">Disconnected</string>
+    <string name="home_ble_status_connecting">Connecting</string>
+    <string name="home_ble_status_connected">Connected</string>
+    <string name="home_ble_status_unavailable">BLE Not Integrated</string>
+    <string name="home_device_name_label">Connected ESP32 Device</string>
+    <string name="home_device_name_unpaired">Not paired (BLE pending Milestone 2)</string>
+    <string name="home_monitoring_card_title">Monitoring Status</string>
+    <string name="home_monitoring_idle">Standby (Not Monitoring)</string>
+    <string name="home_monitoring_active">Active Monitoring Ready</string>
+    <string name="home_monitoring_error">Monitoring Attention Needed</string>
+    <string name="home_monitoring_idle_desc">Press Start Monitoring to arm local monitoring state. Real BLE telemetry will connect in a later milestone.</string>
+    <string name="home_monitoring_active_desc">Monitoring state is armed and awaiting future ESP32-C3 BLE event integration.</string>
+    <string name="home_start_monitoring">Start Monitoring</string>
+    <string name="home_stop_monitoring">Stop Monitoring</string>
+    <string name="home_last_event_title">Last Received Emergency Event</string>
+    <string name="home_last_event_empty_title">No Emergency Events Recorded</string>
+    <string name="home_last_event_empty_desc">Real FALL_DETECTED and MANUAL_SOS events from your wearable will appear here once BLE integration is active.</string>
+    <string name="home_contact_warning_title">Emergency Contact Not Configured</string>
+    <string name="home_contact_warning_desc">Add a primary emergency contact before deploying wearable monitoring.</string>
+    <string name="home_contact_configured_badge">Primary Contact Ready</string>
+
+    <!-- Emergency Contact Screen -->
+    <string name="contact_screen_title">Emergency Contact</string>
+    <string name="contact_screen_subtitle">Configure the primary recipient for future SOS and fall alerts.</string>
+    <string name="contact_name_label">Contact Name</string>
+    <string name="contact_name_placeholder">e.g. Jane Doe</string>
+    <string name="contact_phone_label">Emergency Phone Number</string>
+    <string name="contact_phone_placeholder">e.g. +1 555 019 2834</string>
+    <string name="contact_save_button">Save Configuration</string>
+    <string name="contact_clear_button">Clear Saved Contact</string>
+    <string name="contact_saved_card_title">Active Local Configuration</string>
+    <string name="contact_none_saved">No emergency contact saved locally yet.</string>
+    <string name="contact_saved_snackbar">Emergency contact saved locally.</string>
+    <string name="contact_cleared_snackbar">Saved emergency contact cleared.</string>
+    <string name="contact_error_name_empty">Please enter the emergency contact\'s name.</string>
+    <string name="contact_error_name_short">Contact name must be at least 2 characters.</string>
+    <string name="contact_error_phone_empty">Please enter an emergency phone number.</string>
+    <string name="contact_error_phone_invalid">Enter a valid phone number (7 to 15 digits, optional + prefix).</string>
+
+    <!-- Event History Screen -->
+    <string name="history_screen_title">Event History</string>
+    <string name="history_screen_subtitle">Chronological log of emergency alerts stored locally on device.</string>
+    <string name="history_empty_title">No Events Logged Yet</string>
+    <string name="history_empty_desc">Fall Detection and Manual SOS alerts will be recorded here automatically once ESP32-C3 BLE, GPS, and SMS modules are connected.</string>
+    <string name="history_event_fall">Fall Detection</string>
+    <string name="history_event_sos">Manual SOS</string>
+    <string name="history_gps_label">GPS Location</string>
+    <string name="history_sms_label">SMS Alert</string>
+    <string name="history_gps_available">Available</string>
+    <string name="history_gps_unavailable">Unavailable</string>
+    <string name="history_gps_not_requested">Not Requested</string>
+    <string name="history_gps_permission_missing">Permission Missing</string>
+    <string name="history_sms_sent">Delivered</string>
+    <string name="history_sms_failed">Failed</string>
+    <string name="history_sms_not_configured">No Contact</string>
+    <string name="history_sms_pending">Pending</string>
+    <string name="history_sms_skipped">Skipped</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_screen_title">Settings</string>
+    <string name="settings_screen_subtitle">Live device permission diagnostics and application specifications.</string>
+    <string name="settings_permissions_header">System Permissions</string>
+    <string name="settings_permissions_helper">Tap any permission card to open Android App Settings.</string>
+    <string name="settings_perm_bluetooth">Bluetooth</string>
+    <string name="settings_perm_location">Location (GPS)</string>
+    <string name="settings_perm_notifications">Notifications</string>
+    <string name="settings_perm_sms">SMS Messaging</string>
+    <string name="settings_status_granted">Granted</string>
+    <string name="settings_status_not_granted">Not Granted</string>
+    <string name="settings_open_app_settings">App Settings</string>
+    <string name="settings_app_info_header">Application Information</string>
+    <string name="settings_info_name_label">Application</string>
+    <string name="settings_info_version_label">Version</string>
+    <string name="settings_info_sdk_label">Android Support</string>
+    <string name="settings_info_hardware_label">Target Hardware</string>
+    <string name="settings_info_hardware_value">ESP32-C3 + MPU6050 Wearable</string>
+    <string name="settings_info_milestone_label">Build Stage</string>
+    <string name="settings_info_milestone_value">Milestone 1 — UI &amp; Local Storage</string>
+</resources>
