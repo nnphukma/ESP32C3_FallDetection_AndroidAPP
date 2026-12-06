@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.example.R
 import com.example.domain.model.AppPermissionType
 import com.example.domain.model.PermissionStatusItem
 
@@ -30,14 +31,14 @@ class AndroidPermissionChecker(private val context: Context) {
             PermissionStatusItem(
                 type = AppPermissionType.BLUETOOTH,
                 isGranted = scanGranted && connectGranted,
-                detailText = "Nearby devices (BLE Scan & Connect)"
+                detailRes = R.string.settings_perm_bluetooth_detail_modern
             )
         } else {
             val legacyGranted = isGranted(Manifest.permission.BLUETOOTH)
             PermissionStatusItem(
                 type = AppPermissionType.BLUETOOTH,
                 isGranted = legacyGranted,
-                detailText = "Bluetooth access (Android 8–11)"
+                detailRes = R.string.settings_perm_bluetooth_detail_legacy
             )
         }
     }
@@ -45,15 +46,15 @@ class AndroidPermissionChecker(private val context: Context) {
     private fun checkLocationPermission(): PermissionStatusItem {
         val fineGranted = isGranted(Manifest.permission.ACCESS_FINE_LOCATION)
         val coarseGranted = isGranted(Manifest.permission.ACCESS_COARSE_LOCATION)
-        val detail = when {
-            fineGranted -> "Precise GPS location enabled"
-            coarseGranted -> "Approximate location enabled"
-            else -> "Required for GPS coordinates on alerts"
+        val detailRes = when {
+            fineGranted -> R.string.settings_perm_location_detail_fine
+            coarseGranted -> R.string.settings_perm_location_detail_coarse
+            else -> R.string.settings_perm_location_detail_missing
         }
         return PermissionStatusItem(
             type = AppPermissionType.LOCATION,
             isGranted = fineGranted || coarseGranted,
-            detailText = detail
+            detailRes = detailRes
         )
     }
 
@@ -67,7 +68,7 @@ class AndroidPermissionChecker(private val context: Context) {
         return PermissionStatusItem(
             type = AppPermissionType.NOTIFICATIONS,
             isGranted = granted,
-            detailText = "Foreground monitoring & SOS alerts"
+            detailRes = R.string.settings_perm_notifications_detail
         )
     }
 
@@ -76,7 +77,7 @@ class AndroidPermissionChecker(private val context: Context) {
         return PermissionStatusItem(
             type = AppPermissionType.SMS,
             isGranted = smsGranted,
-            detailText = "Emergency SMS dispatch capability"
+            detailRes = R.string.settings_perm_sms_detail
         )
     }
 

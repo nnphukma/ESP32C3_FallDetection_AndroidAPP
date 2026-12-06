@@ -180,8 +180,9 @@ private fun ActiveContactSummaryCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("saved_contact_phone")
                     )
+                    val activeLocale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
                     Text(
-                        text = TimestampFormatter.format(savedContact.updatedAtEpochMillis),
+                        text = TimestampFormatter.format(savedContact.updatedAtEpochMillis, activeLocale),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

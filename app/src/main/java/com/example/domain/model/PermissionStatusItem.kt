@@ -1,5 +1,7 @@
 package com.example.domain.model
 
+import androidx.annotation.StringRes
+
 /**
  * Categories of system permissions required across the companion app's features.
  */
@@ -16,5 +18,5 @@ enum class AppPermissionType {
 data class PermissionStatusItem(
     val type: AppPermissionType,
     val isGranted: Boolean,
-    val detailText: String
+    @StringRes val detailRes: Int
 )

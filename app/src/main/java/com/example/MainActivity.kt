@@ -1,6 +1,8 @@
 package com.example
 
+import android.content.res.Configuration
 import android.os.Bundle
+import android.os.LocaleList
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -25,16 +27,22 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -44,6 +52,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.data.AppContainer
+import com.example.domain.model.AppLanguage
 import com.example.ui.contact.EmergencyContactScreen
 import com.example.ui.contact.EmergencyContactViewModel
 import com.example.ui.history.EventHistoryScreen
@@ -54,6 +63,7 @@ import com.example.ui.navigation.AppDestination
 import com.example.ui.settings.SettingsScreen
 import com.example.ui.settings.SettingsViewModel
 import com.example.ui.theme.FallDetectionTheme
+import java.util.Locale
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -62,9 +72,58 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val appContainer = (application as FallDetectionApp).container
         setContent {
-            FallDetectionTheme {
-                FallDetectionMainShell(appContainer = appContainer)
-            }
+            val activeLanguage by appContainer.languageRepository
+                .observeSelectedLanguage()
+                .collectAsStateWithLifecycle(initialValue = null)
+
+            LocalizedAppRoot(
+                activeLanguage = activeLanguage,
+                appContainer = appContainer
+            )
+        }
+    }
+}
+
+@Composable
+fun LocalizedAppRoot(
+    activeLanguage: AppLanguage?,
+    appContainer: AppContainer
+) {
+    if (activeLanguage == null) {
+        FallDetectionTheme {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background
+            ) {}
+        }
+        return
+    }
+
+    val baseContext = LocalContext.current
+    val baseConfiguration = LocalConfiguration.current
+    val targetLocale = remember(activeLanguage) { Locale.forLanguageTag(activeLanguage.tag) }
+
+    val localizedConfiguration = remember(baseConfiguration, targetLocale) {
+        Configuration(baseConfiguration).apply {
+            setLocale(targetLocale)
+            setLocales(LocaleList(targetLocale))
+        }
+    }
+
+    val localizedContext = remember(baseContext, localizedConfiguration) {
+        baseContext.createConfigurationContext(localizedConfiguration)
+    }
+
+    SideEffect {
+        Locale.setDefault(targetLocale)
+    }
+
+    CompositionLocalProvider(
+        LocalContext provides localizedContext,
+        LocalConfiguration provides localizedConfiguration
+    ) {
+        FallDetectionTheme {
+            FallDetectionMainShell(appContainer = appContainer)
         }
     }
 }
@@ -176,7 +235,8 @@ fun FallDetectionMainShell(appContainer: AppContainer) {
                         composable(AppDestination.SETTINGS.route) {
                             val settingsViewModel: SettingsViewModel = viewModel(
                                 factory = SettingsViewModel.Factory(
-                                    permissionChecker = appContainer.permissionChecker
+                                    permissionChecker = appContainer.permissionChecker,
+                                    languageRepository = appContainer.languageRepository
                                 )
                             )
                             SettingsScreen(viewModel = settingsViewModel)

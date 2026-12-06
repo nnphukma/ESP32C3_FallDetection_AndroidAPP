@@ -198,8 +198,9 @@ private fun EmergencyEventCard(event: EmergencyEvent) {
                 contentColor = safetyColors.emergencyRed,
                 icon = eventIcon
             )
+            val activeLocale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
             Text(
-                text = TimestampFormatter.format(event.timestampEpochMillis),
+                text = TimestampFormatter.format(event.timestampEpochMillis, activeLocale),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

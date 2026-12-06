@@ -1,0 +1,103 @@
+<resources>
+    <string name="app_name">Hệ thống Phát hiện Té ngã</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_contacts">Liên hệ</string>
+    <string name="nav_history">Lịch sử</string>
+    <string name="nav_settings">Cài đặt</string>
+
+    <!-- Home Screen -->
+    <string name="home_subtitle">Ứng dụng hỗ trợ thiết bị đeo an toàn ESP32-C3</string>
+    <string name="home_ble_card_title">Kết nối BLE với thiết bị đeo</string>
+    <string name="home_ble_status_disconnected">Chưa kết nối</string>
+    <string name="home_ble_status_connecting">Đang kết nối</string>
+    <string name="home_ble_status_connected">Đã kết nối</string>
+    <string name="home_ble_status_unavailable">BLE chưa tích hợp</string>
+    <string name="home_device_name_label">Thiết bị ESP32 đã kết nối</string>
+    <string name="home_device_name_unpaired">Chưa ghép nối (BLE sẽ có ở Giai đoạn 2)</string>
+    <string name="home_monitoring_card_title">Trạng thái theo dõi</string>
+    <string name="home_monitoring_idle">Chờ (Chưa theo dõi)</string>
+    <string name="home_monitoring_active">Sẵn sàng theo dõi</string>
+    <string name="home_monitoring_error">Cần kiểm tra theo dõi</string>
+    <string name="home_monitoring_idle_desc">Nhấn Bắt đầu theo dõi để bật trạng thái theo dõi cục bộ. Dữ liệu BLE thực tế sẽ được kết nối ở giai đoạn sau.</string>
+    <string name="home_monitoring_active_desc">Trạng thái theo dõi đã được bật và đang chờ tích hợp sự kiện BLE từ ESP32-C3.</string>
+    <string name="home_start_monitoring">Bắt đầu theo dõi</string>
+    <string name="home_stop_monitoring">Dừng theo dõi</string>
+    <string name="home_last_event_title">Sự kiện khẩn cấp gần nhất</string>
+    <string name="home_last_event_empty_title">Chưa có sự kiện khẩn cấp</string>
+    <string name="home_last_event_empty_desc">Các sự kiện FALL_DETECTED và MANUAL_SOS từ thiết bị đeo sẽ hiển thị tại đây khi BLE được tích hợp.</string>
+    <string name="home_contact_warning_title">Chưa cấu hình liên hệ khẩn cấp</string>
+    <string name="home_contact_warning_desc">Vui lòng thêm liên hệ khẩn cấp chính trước khi bật theo dõi thiết bị đeo.</string>
+    <string name="home_contact_configured_badge">Đã sẵn sàng liên hệ chính</string>
+
+    <!-- Emergency Contact Screen -->
+    <string name="contact_screen_title">Liên hệ khẩn cấp</string>
+    <string name="contact_screen_subtitle">Cấu hình người nhận chính cho cảnh báo té ngã và SOS.</string>
+    <string name="contact_name_label">Tên liên hệ</string>
+    <string name="contact_name_placeholder">VD: Nguyễn Văn A</string>
+    <string name="contact_phone_label">Số điện thoại khẩn cấp</string>
+    <string name="contact_phone_placeholder">VD: +84 912 345 678</string>
+    <string name="contact_save_button">Lưu cấu hình</string>
+    <string name="contact_clear_button">Xóa liên hệ đã lưu</string>
+    <string name="contact_saved_card_title">Cấu hình cục bộ hiện tại</string>
+    <string name="contact_none_saved">Chưa có liên hệ khẩn cấp nào được lưu.</string>
+    <string name="contact_saved_snackbar">Đã lưu liên hệ khẩn cấp trên thiết bị.</string>
+    <string name="contact_cleared_snackbar">Đã xóa liên hệ khẩn cấp đã lưu.</string>
+    <string name="contact_error_name_empty">Vui lòng nhập tên người liên hệ khẩn cấp.</string>
+    <string name="contact_error_name_short">Tên liên hệ phải có ít nhất 2 ký tự.</string>
+    <string name="contact_error_phone_empty">Vui lòng nhập số điện thoại khẩn cấp.</string>
+    <string name="contact_error_phone_invalid">Nhập số điện thoại hợp lệ (7 đến 15 chữ số, có thể bắt đầu bằng dấu +).</string>
+
+    <!-- Event History Screen -->
+    <string name="history_screen_title">Lịch sử sự kiện</string>
+    <string name="history_screen_subtitle">Nhật ký các cảnh báo khẩn cấp theo thời gian được lưu trên thiết bị.</string>
+    <string name="history_empty_title">Chưa có sự kiện nào</string>
+    <string name="history_empty_desc">Cảnh báo phát hiện té ngã và SOS thủ công sẽ tự động được ghi lại tại đây khi các module BLE, GPS và SMS của ESP32-C3 được kết nối.</string>
+    <string name="history_event_fall">Phát hiện té ngã</string>
+    <string name="history_event_sos">SOS thủ công</string>
+    <string name="history_gps_label">Vị trí GPS</string>
+    <string name="history_sms_label">Cảnh báo SMS</string>
+    <string name="history_gps_available">Khả dụng</string>
+    <string name="history_gps_unavailable">Không khả dụng</string>
+    <string name="history_gps_not_requested">Chưa yêu cầu</string>
+    <string name="history_gps_permission_missing">Thiếu Permission</string>
+    <string name="history_sms_sent">Đã gửi</string>
+    <string name="history_sms_failed">Thất bại</string>
+    <string name="history_sms_not_configured">Chưa có liên hệ</string>
+    <string name="history_sms_pending">Đang chờ</string>
+    <string name="history_sms_skipped">Đã bỏ qua</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_screen_title">Cài đặt</string>
+    <string name="settings_screen_subtitle">Tùy chọn ngôn ngữ, kiểm tra Permission thiết bị và thông tin ứng dụng.</string>
+    <string name="settings_language_header">Ngôn ngữ</string>
+    <string name="settings_language_helper">Chọn ngôn ngữ hiển thị cho ứng dụng.</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_vietnamese">Tiếng Việt</string>
+    <string name="settings_permissions_header">Quyền hệ thống (Permission)</string>
+    <string name="settings_permissions_helper">Nhấn vào từng mục để mở Cài đặt ứng dụng của Android.</string>
+    <string name="settings_perm_bluetooth">Bluetooth</string>
+    <string name="settings_perm_location">Vị trí (GPS)</string>
+    <string name="settings_perm_notifications">Notification</string>
+    <string name="settings_perm_sms">Tin nhắn SMS</string>
+    <string name="settings_perm_bluetooth_detail_modern">Thiết bị lân cận (Quét &amp; kết nối BLE)</string>
+    <string name="settings_perm_bluetooth_detail_legacy">Quyền truy cập Bluetooth (Android 8–11)</string>
+    <string name="settings_perm_location_detail_fine">Đã bật vị trí GPS chính xác</string>
+    <string name="settings_perm_location_detail_coarse">Đã bật vị trí gần đúng</string>
+    <string name="settings_perm_location_detail_missing">Cần thiết để lấy tọa độ GPS khi có cảnh báo</string>
+    <string name="settings_perm_notifications_detail">Theo dõi nền và thông báo SOS</string>
+    <string name="settings_perm_sms_detail">Khả năng gửi SMS khẩn cấp</string>
+    <string name="settings_status_granted">Đã cấp</string>
+    <string name="settings_status_not_granted">Chưa cấp</string>
+    <string name="settings_open_app_settings">Cài đặt ứng dụng</string>
+    <string name="settings_app_info_header">Thông tin ứng dụng</string>
+    <string name="settings_info_name_label">Ứng dụng</string>
+    <string name="settings_info_version_label">Phiên bản</string>
+    <string name="settings_info_sdk_label">Hỗ trợ Android</string>
+    <string name="settings_info_sdk_value">Min SDK %1$d • Target SDK %2$d (%3$s)</string>
+    <string name="settings_info_hardware_label">Phần cứng mục tiêu</string>
+    <string name="settings_info_hardware_value">Thiết bị đeo ESP32-C3 + MPU6050</string>
+    <string name="settings_info_milestone_label">Giai đoạn phát triển</string>
+    <string name="settings_info_milestone_value">Giai đoạn 1 — Giao diện &amp; Lưu trữ cục bộ</string>
+</resources>

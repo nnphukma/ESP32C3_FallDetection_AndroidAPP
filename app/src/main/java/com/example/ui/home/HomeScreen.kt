@@ -569,8 +569,9 @@ private fun LastEmergencyEventCard(
                 icon = Icons.Filled.Warning
             )
             Spacer(modifier = Modifier.height(8.dp))
+            val activeLocale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
             Text(
-                text = TimestampFormatter.format(latestEvent.timestampEpochMillis),
+                text = TimestampFormatter.format(latestEvent.timestampEpochMillis, activeLocale),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 color = safetyColors.onEmergencyRedContainer

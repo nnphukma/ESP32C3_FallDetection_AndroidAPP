@@ -70,13 +70,24 @@
 
     <!-- Settings Screen -->
     <string name="settings_screen_title">Settings</string>
-    <string name="settings_screen_subtitle">Live device permission diagnostics and application specifications.</string>
+    <string name="settings_screen_subtitle">Language preferences, live device permission diagnostics, and app info.</string>
+    <string name="settings_language_header">Language</string>
+    <string name="settings_language_helper">Select the display language for the application.</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_vietnamese">Tiếng Việt</string>
     <string name="settings_permissions_header">System Permissions</string>
     <string name="settings_permissions_helper">Tap any permission card to open Android App Settings.</string>
     <string name="settings_perm_bluetooth">Bluetooth</string>
     <string name="settings_perm_location">Location (GPS)</string>
     <string name="settings_perm_notifications">Notifications</string>
     <string name="settings_perm_sms">SMS Messaging</string>
+    <string name="settings_perm_bluetooth_detail_modern">Nearby devices (BLE Scan &amp; Connect)</string>
+    <string name="settings_perm_bluetooth_detail_legacy">Bluetooth access (Android 8–11)</string>
+    <string name="settings_perm_location_detail_fine">Precise GPS location enabled</string>
+    <string name="settings_perm_location_detail_coarse">Approximate location enabled</string>
+    <string name="settings_perm_location_detail_missing">Required for GPS coordinates on alerts</string>
+    <string name="settings_perm_notifications_detail">Foreground monitoring &amp; SOS alerts</string>
+    <string name="settings_perm_sms_detail">Emergency SMS dispatch capability</string>
     <string name="settings_status_granted">Granted</string>
     <string name="settings_status_not_granted">Not Granted</string>
     <string name="settings_open_app_settings">App Settings</string>
@@ -84,6 +95,7 @@
     <string name="settings_info_name_label">Application</string>
     <string name="settings_info_version_label">Version</string>
     <string name="settings_info_sdk_label">Android Support</string>
+    <string name="settings_info_sdk_value">Min SDK %1$d • Target SDK %2$d (%3$s)</string>
     <string name="settings_info_hardware_label">Target Hardware</string>
     <string name="settings_info_hardware_value">ESP32-C3 + MPU6050 Wearable</string>
     <string name="settings_info_milestone_label">Build Stage</string>

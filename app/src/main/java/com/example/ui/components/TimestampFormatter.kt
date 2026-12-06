@@ -6,11 +6,14 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 object TimestampFormatter {
-    private val formatter: DateTimeFormatter =
-        DateTimeFormatter.ofPattern("MMM dd, yyyy • HH:mm:ss", Locale.getDefault())
-
-    fun format(epochMillis: Long): String {
+    fun format(epochMillis: Long, locale: Locale = Locale.getDefault()): String {
         if (epochMillis <= 0L) return "—"
+        val pattern = if (locale.language.equals("vi", ignoreCase = true)) {
+            "dd/MM/yyyy • HH:mm:ss"
+        } else {
+            "MMM dd, yyyy • HH:mm:ss"
+        }
+        val formatter = DateTimeFormatter.ofPattern(pattern, locale)
         return Instant.ofEpochMilli(epochMillis)
             .atZone(ZoneId.systemDefault())
             .format(formatter)
