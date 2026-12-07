@@ -4,7 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.ble.BleWearableClient
+import com.example.ble.protocol.BlePacketStats
+import com.example.ble.protocol.BleTelemetry
 import com.example.domain.model.BleConnectionState
+import com.example.domain.model.BleDiscoveredDevice
+import com.example.domain.model.BleScanState
 import com.example.domain.model.EmergencyContact
 import com.example.domain.model.EmergencyEvent
 import com.example.domain.model.MonitoringState
@@ -19,9 +23,21 @@ import kotlinx.coroutines.launch
 
 data class HomeUiState(
     val bleConnectionState: BleConnectionState = BleConnectionState.Disconnected,
+    val bleScanState: BleScanState = BleScanState.Idle,
+    val discoveredDevice: BleDiscoveredDevice? = null,
+    val latestTelemetry: BleTelemetry? = null,
+    val packetStats: BlePacketStats = BlePacketStats(),
     val monitoringState: MonitoringState = MonitoringState.Idle,
     val latestEvent: EmergencyEvent? = null,
     val emergencyContact: EmergencyContact? = null
+)
+
+private data class BleUiSnapshot(
+    val connectionState: BleConnectionState,
+    val scanState: BleScanState,
+    val discoveredDevice: BleDiscoveredDevice?,
+    val latestTelemetry: BleTelemetry?,
+    val packetStats: BlePacketStats
 )
 
 class HomeViewModel(
@@ -31,14 +47,34 @@ class HomeViewModel(
     emergencyContactRepository: EmergencyContactRepository
 ) : ViewModel() {
 
-    val uiState: StateFlow<HomeUiState> = combine(
+    private val bleSnapshotFlow = combine(
         bleWearableClient.connectionState,
+        bleWearableClient.scanState,
+        bleWearableClient.discoveredDevice,
+        bleWearableClient.latestTelemetry,
+        bleWearableClient.packetStats
+    ) { connectionState, scanState, discoveredDevice, latestTelemetry, packetStats ->
+        BleUiSnapshot(
+            connectionState = connectionState,
+            scanState = scanState,
+            discoveredDevice = discoveredDevice,
+            latestTelemetry = latestTelemetry,
+            packetStats = packetStats
+        )
+    }
+
+    val uiState: StateFlow<HomeUiState> = combine(
+        bleSnapshotFlow,
         monitoringController.monitoringState,
         eventHistoryRepository.observeLatestEvent(),
         emergencyContactRepository.observeContact()
-    ) { bleState, monitoringState, latestEvent, contact ->
+    ) { bleSnapshot, monitoringState, latestEvent, contact ->
         HomeUiState(
-            bleConnectionState = bleState,
+            bleConnectionState = bleSnapshot.connectionState,
+            bleScanState = bleSnapshot.scanState,
+            discoveredDevice = bleSnapshot.discoveredDevice,
+            latestTelemetry = bleSnapshot.latestTelemetry,
+            packetStats = bleSnapshot.packetStats,
             monitoringState = monitoringState,
             latestEvent = latestEvent,
             emergencyContact = contact
@@ -48,6 +84,18 @@ class HomeViewModel(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = HomeUiState()
     )
+
+    fun connectBle() {
+        viewModelScope.launch {
+            bleWearableClient.connect()
+        }
+    }
+
+    fun disconnectBle() {
+        viewModelScope.launch {
+            bleWearableClient.disconnect()
+        }
+    }
 
     fun startMonitoring() {
         viewModelScope.launch {

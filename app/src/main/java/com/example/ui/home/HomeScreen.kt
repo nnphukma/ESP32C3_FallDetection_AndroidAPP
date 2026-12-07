@@ -1,5 +1,7 @@
 package com.example.ui.home
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -18,10 +20,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.BluetoothSearching
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.BluetoothConnected
 import androidx.compose.material.icons.filled.BluetoothDisabled
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shield
@@ -44,13 +48,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.ble.BlePermissionHelper
 import com.example.domain.model.BleConnectionState
+import com.example.domain.model.BleDiscoveredDevice
+import com.example.domain.model.BleErrorReason
 import com.example.domain.model.EmergencyEvent
 import com.example.domain.model.EmergencyEventType
 import com.example.domain.model.GpsAvailabilityStatus
@@ -69,6 +77,21 @@ fun HomeScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    val blePermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        viewModel.connectBle()
+    }
+
+    val requestBleConnect: () -> Unit = {
+        if (BlePermissionHelper.hasAllRequiredBlePermissions(context)) {
+            viewModel.connectBle()
+        } else {
+            blePermissionLauncher.launch(BlePermissionHelper.requiredRuntimePermissions())
+        }
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -89,7 +112,20 @@ fun HomeScreen(
         }
 
         item {
-            BleConnectionCard(bleState = uiState.bleConnectionState)
+            BleConnectionCard(
+                bleState = uiState.bleConnectionState,
+                discoveredDevice = uiState.discoveredDevice,
+                onConnectClick = requestBleConnect,
+                onDisconnectClick = viewModel::disconnectBle
+            )
+        }
+
+        item {
+            LiveTelemetryCard(
+                bleState = uiState.bleConnectionState,
+                telemetry = uiState.latestTelemetry,
+                packetStats = uiState.packetStats
+            )
         }
 
         item {
@@ -263,36 +299,70 @@ private fun MissingContactWarningCard(onClick: () -> Unit) {
 }
 
 @Composable
-private fun BleConnectionCard(bleState: BleConnectionState) {
+private fun BleConnectionCard(
+    bleState: BleConnectionState,
+    discoveredDevice: BleDiscoveredDevice?,
+    onConnectClick: () -> Unit,
+    onDisconnectClick: () -> Unit
+) {
     val safetyColors = MaterialTheme.safetyColors
     val isConnected = bleState is BleConnectionState.Connected
+    val isBusy = bleState is BleConnectionState.Scanning ||
+        bleState is BleConnectionState.Connecting ||
+        bleState is BleConnectionState.DiscoveringServices ||
+        bleState is BleConnectionState.SubscribingNotifications
+    val isError = bleState is BleConnectionState.Error
 
     val statusLabel = when (bleState) {
         is BleConnectionState.Connected -> stringResource(R.string.home_ble_status_connected)
+        is BleConnectionState.Scanning -> stringResource(R.string.home_ble_status_scanning)
         is BleConnectionState.Connecting -> stringResource(R.string.home_ble_status_connecting)
+        is BleConnectionState.DiscoveringServices -> stringResource(R.string.home_ble_status_discovering)
+        is BleConnectionState.SubscribingNotifications -> stringResource(R.string.home_ble_status_subscribing)
         is BleConnectionState.Disconnected -> stringResource(R.string.home_ble_status_disconnected)
+        is BleConnectionState.Error -> stringResource(R.string.home_ble_status_error)
         is BleConnectionState.Unavailable -> stringResource(R.string.home_ble_status_unavailable)
     }
 
     val deviceName = when (bleState) {
         is BleConnectionState.Connected -> bleState.deviceName
-        else -> stringResource(R.string.home_device_name_unpaired)
+        is BleConnectionState.DiscoveringServices -> bleState.deviceName
+        is BleConnectionState.SubscribingNotifications -> bleState.deviceName
+        else -> discoveredDevice?.name ?: stringResource(R.string.home_device_name_unpaired)
     }
 
-    val pillContainer = if (isConnected) {
-        safetyColors.connectedGreenContainer
-    } else {
-        safetyColors.warningOrangeContainer
+    val deviceSubtitle = when (bleState) {
+        is BleConnectionState.Connected -> buildString {
+            if (bleState.deviceAddress.isNotBlank()) {
+                append(bleState.deviceAddress)
+                append(" • ")
+            }
+            append(stringResource(R.string.home_ble_mtu_badge, bleState.negotiatedMtu))
+        }
+        else -> discoveredDevice?.address?.takeIf { it.isNotBlank() }
     }
-    val pillContent = if (isConnected) {
-        safetyColors.onConnectedGreenContainer
-    } else {
-        safetyColors.onWarningOrangeContainer
-    }
-    val statusIcon = if (isConnected) {
-        Icons.Filled.BluetoothConnected
-    } else {
-        Icons.Filled.BluetoothDisabled
+
+    val (pillContainer, pillContent, statusIcon) = when {
+        isConnected -> Triple(
+            safetyColors.connectedGreenContainer,
+            safetyColors.onConnectedGreenContainer,
+            Icons.Filled.BluetoothConnected
+        )
+        isError -> Triple(
+            safetyColors.emergencyRedContainer,
+            safetyColors.onEmergencyRedContainer,
+            Icons.Filled.Warning
+        )
+        isBusy -> Triple(
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.onPrimaryContainer,
+            Icons.AutoMirrored.Filled.BluetoothSearching
+        )
+        else -> Triple(
+            safetyColors.warningOrangeContainer,
+            safetyColors.onWarningOrangeContainer,
+            Icons.Filled.BluetoothDisabled
+        )
     }
 
     SafetySurfaceCard(modifier = Modifier.testTag("ble_connection_card")) {
@@ -338,9 +408,128 @@ private fun BleConnectionCard(bleState: BleConnectionState) {
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.testTag("connected_device_name")
                 )
+                if (!deviceSubtitle.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = deviceSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        if (bleState is BleConnectionState.Error) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = safetyColors.emergencyRedContainer,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("ble_error_banner")
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Warning,
+                        contentDescription = null,
+                        tint = safetyColors.emergencyRed,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = bleErrorMessage(bleState.reason),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = safetyColors.onEmergencyRedContainer
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Button(
+                onClick = onConnectClick,
+                enabled = !isConnected && !isBusy,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .testTag("ble_connect_button"),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.BluetoothSearching,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.home_ble_connect),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+
+            OutlinedButton(
+                onClick = onDisconnectClick,
+                enabled = isConnected || isBusy,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .testTag("ble_disconnect_button"),
+                shape = RoundedCornerShape(12.dp),
+                border = ButtonDefaults.outlinedButtonBorder(enabled = isConnected || isBusy).copy(
+                    brush = SolidColor(
+                        if (isConnected || isBusy) {
+                            safetyColors.emergencyRed
+                        } else {
+                            MaterialTheme.colorScheme.outlineVariant
+                        }
+                    )
+                ),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = safetyColors.emergencyRed
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = if (isBusy) {
+                        stringResource(R.string.home_ble_cancel)
+                    } else {
+                        stringResource(R.string.home_ble_disconnect)
+                    },
+                    style = MaterialTheme.typography.labelLarge
+                )
             }
         }
     }
+}
+
+@Composable
+private fun bleErrorMessage(reason: BleErrorReason): String = when (reason) {
+    BleErrorReason.BLE_UNSUPPORTED -> stringResource(R.string.home_ble_error_unsupported)
+    BleErrorReason.BLUETOOTH_DISABLED -> stringResource(R.string.home_ble_error_bluetooth_disabled)
+    BleErrorReason.MISSING_PERMISSIONS -> stringResource(R.string.home_ble_error_missing_permissions)
+    BleErrorReason.DEVICE_NOT_FOUND -> stringResource(R.string.home_ble_error_device_not_found)
+    BleErrorReason.SCAN_FAILED -> stringResource(R.string.home_ble_error_scan_failed)
+    BleErrorReason.CONNECTION_FAILED -> stringResource(R.string.home_ble_error_connection_failed)
+    BleErrorReason.SERVICE_DISCOVERY_FAILED -> stringResource(R.string.home_ble_error_service_discovery)
+    BleErrorReason.CHARACTERISTIC_NOT_FOUND -> stringResource(R.string.home_ble_error_characteristic_not_found)
+    BleErrorReason.NOTIFICATION_SUBSCRIPTION_FAILED -> stringResource(R.string.home_ble_error_subscription_failed)
 }
 
 @Composable

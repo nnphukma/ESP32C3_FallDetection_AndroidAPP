@@ -1,8 +1,8 @@
 package com.example.data
 
 import android.content.Context
+import com.example.ble.AndroidBleWearableClient
 import com.example.ble.BleWearableClient
-import com.example.ble.UnimplementedBleWearableClient
 import com.example.data.diagnostics.AndroidPermissionChecker
 import com.example.data.repository.LocalEmergencyContactRepository
 import com.example.data.repository.LocalLanguageRepository
@@ -48,7 +48,7 @@ class AppContainer(context: Context) {
     }
 
     val bleWearableClient: BleWearableClient by lazy {
-        UnimplementedBleWearableClient()
+        AndroidBleWearableClient(appContext)
     }
 
     val monitoringController: MonitoringController by lazy {

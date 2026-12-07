@@ -4,6 +4,8 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.os.LocaleList
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
@@ -101,6 +103,8 @@ fun LocalizedAppRoot(
 
     val baseContext = LocalContext.current
     val baseConfiguration = LocalConfiguration.current
+    val activityResultRegistryOwner = LocalActivityResultRegistryOwner.current
+    val onBackPressedDispatcherOwner = LocalOnBackPressedDispatcherOwner.current
     val targetLocale = remember(activeLanguage) { Locale.forLanguageTag(activeLanguage.tag) }
 
     val localizedConfiguration = remember(baseConfiguration, targetLocale) {
@@ -118,10 +122,14 @@ fun LocalizedAppRoot(
         Locale.setDefault(targetLocale)
     }
 
-    CompositionLocalProvider(
-        LocalContext provides localizedContext,
-        LocalConfiguration provides localizedConfiguration
-    ) {
+    val providedLocals = buildList {
+        add(LocalContext provides localizedContext)
+        add(LocalConfiguration provides localizedConfiguration)
+        activityResultRegistryOwner?.let { add(LocalActivityResultRegistryOwner provides it) }
+        onBackPressedDispatcherOwner?.let { add(LocalOnBackPressedDispatcherOwner provides it) }
+    }.toTypedArray()
+
+    CompositionLocalProvider(*providedLocals) {
         FallDetectionTheme {
             FallDetectionMainShell(appContainer = appContainer)
         }
