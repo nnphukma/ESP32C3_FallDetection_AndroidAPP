@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Fall Detection System</string>
+    <string name="app_name">FallSOS</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>

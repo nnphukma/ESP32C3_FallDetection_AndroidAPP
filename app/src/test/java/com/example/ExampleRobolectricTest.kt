@@ -14,10 +14,10 @@ import org.robolectric.annotation.Config
 class ExampleRobolectricTest {
 
     @Test
-    fun `app name matches Fall Detection System`() {
+    fun `app name matches FallSOS`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val appName = context.getString(R.string.app_name)
-        assertEquals("Fall Detection System", appName)
+        assertEquals("FallSOS", appName)
     }
 
     @Test

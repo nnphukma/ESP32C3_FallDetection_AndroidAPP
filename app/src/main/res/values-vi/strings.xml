@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Hệ thống Phát hiện Té ngã</string>
+    <string name="app_name">FallSOS</string>
 
     <!-- Navigation -->
     <string name="nav_home">Trang chủ</string>
